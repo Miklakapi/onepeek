@@ -17,6 +17,7 @@ import (
 	"github.com/Miklakapi/onepeek/internal/store"
 	"github.com/Miklakapi/onepeek/internal/version"
 	"github.com/Miklakapi/onepeek/internal/web"
+	"github.com/Miklakapi/weblogin"
 )
 
 const (
@@ -49,8 +50,8 @@ func start(flags cli.CLI) int {
 		return exitError
 	}
 
-	if flags.ResetPassword {
-		if err := resetPassword(cfg); err != nil {
+	if flags.ResetPassword || flags.DisableTOTP {
+		if err := recoverLogin(cfg, flags); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return exitError
 		}
@@ -85,19 +86,38 @@ func run(cfg config.Config) error {
 	return serve(ctx, cfg.Listen, handler)
 }
 
-func resetPassword(cfg config.Config) error {
+// recoverLogin takes away what keeps the owner from logging in, as the flags ask.
+func recoverLogin(cfg config.Config, flags cli.CLI) error {
 	db, err := store.Open(cfg.Database)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
 
-	if err := db.ResetPassword(); err != nil {
-		return err
+	if flags.ResetPassword {
+		if err := db.ResetPassword(); err != nil {
+			return err
+		}
+		fmt.Println("There is no password now. Open OnePeek to set a new one.")
 	}
-	fmt.Println("There is no password now. Open OnePeek to set a new one.")
+
+	if flags.DisableTOTP {
+		if err := disableTOTP(db); err != nil {
+			return err
+		}
+		fmt.Println("OnePeek asks for no code at login now.")
+	}
 
 	return nil
+}
+
+func disableTOTP(db store.Store) error {
+	logins, err := weblogin.NewSQLite(db.DB())
+	if err != nil {
+		return err
+	}
+
+	return logins.DeleteTOTP(context.Background(), web.Owner)
 }
 
 // serve answers until the context ends, and lets the requests in progress finish.

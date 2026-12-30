@@ -19,6 +19,7 @@ type browser struct {
 	t      *testing.T
 	client *http.Client
 	url    string
+	db     store.Store
 }
 
 func start(t *testing.T) browser {
@@ -43,7 +44,7 @@ func start(t *testing.T) browser {
 	client := server.Client()
 	client.Jar, _ = cookiejar.New(nil)
 
-	return browser{t: t, client: client, url: server.URL}
+	return browser{t: t, client: client, url: server.URL, db: db}
 }
 
 func (b browser) do(method, path, body string, headers ...string) (int, string) {
