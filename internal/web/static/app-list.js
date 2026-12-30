@@ -149,6 +149,12 @@ class AppList extends LitElement {
             <header>
                 <img src="logo.svg" alt="" width="40" height="40" />
                 <h1>OnePeek</h1>
+                <a class="button" href="#settings" aria-label="Security">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <rect x="5" y="11" width="14" height="9" rx="2" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                    </svg>
+                </a>
                 <button @click=${this.logOut}>Log out</button>
             </header>
             ${this.error ? html`<p role="alert">${this.error}</p>` : ''} ${this.apps.map((app) => this.renderApp(app))}

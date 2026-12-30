@@ -2,17 +2,22 @@ import { LitElement, html } from './lit-core.min.js'
 import { request } from './api.js'
 import './app-list.js'
 import './login-form.js'
+import './settings-page.js'
 
 class OnePeekApp extends LitElement {
     static properties = {
         loggedIn: { state: true },
         error: { state: true },
+        hash: { state: true },
     }
 
     constructor() {
         super()
         this.loggedIn = null
         this.error = ''
+        this.hash = location.hash
+        // The back button of the phone leaves the settings.
+        window.addEventListener('hashchange', () => (this.hash = location.hash))
     }
 
     connectedCallback() {
@@ -42,9 +47,13 @@ class OnePeekApp extends LitElement {
             return ''
         }
 
-        return this.loggedIn
-            ? html`<app-list @logout=${this.load}></app-list>`
-            : html`<login-form @login=${this.load}></login-form>`
+        if (!this.loggedIn) {
+            return html`<login-form @login=${this.load}></login-form>`
+        }
+
+        return this.hash === '#settings'
+            ? html`<settings-page @logout=${this.load}></settings-page>`
+            : html`<app-list @logout=${this.load}></app-list>`
     }
 }
 

@@ -2,8 +2,9 @@ import { css } from './lit-core.min.js'
 
 export const controls = css`
     button,
-    input {
-        min-height: 40px;
+    input,
+    .button {
+        min-height: 44px;
         padding: 6px 14px;
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -12,8 +13,19 @@ export const controls = css`
         font: inherit;
     }
 
-    button {
+    button,
+    .button {
         cursor: pointer;
+    }
+
+    /* A link that looks like a button. */
+    .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-width: 44px;
+        text-decoration: none;
     }
 
     button.primary {
@@ -24,7 +36,8 @@ export const controls = css`
     }
 
     button:hover,
-    input:hover {
+    input:hover,
+    .button:hover {
         border-color: var(--muted);
     }
 
