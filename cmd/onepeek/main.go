@@ -4,15 +4,19 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Miklakapi/lokislog"
 	"github.com/Miklakapi/onepeek/internal/cli"
 	"github.com/Miklakapi/onepeek/internal/config"
+	"github.com/Miklakapi/onepeek/internal/gate"
 	"github.com/Miklakapi/onepeek/internal/store"
 	"github.com/Miklakapi/onepeek/internal/version"
+	"github.com/Miklakapi/onepeek/internal/web"
 )
 
 const (
@@ -71,11 +75,14 @@ func run(cfg config.Config) error {
 	}
 	defer db.Close()
 
-	slog.Info("started", "version", version.VersionString(), "apps", len(cfg.Apps))
+	handler, err := web.New(cfg, db, gate.New(cfg.Apps))
+	if err != nil {
+		return err
+	}
 
-	<-ctx.Done()
+	slog.Info("started", "version", version.VersionString(), "listen", cfg.Listen, "apps", len(cfg.Apps))
 
-	return nil
+	return serve(ctx, cfg.Listen, handler)
 }
 
 func resetPassword(cfg config.Config) error {
@@ -91,6 +98,26 @@ func resetPassword(cfg config.Config) error {
 	fmt.Println("There is no password now. Open OnePeek to set a new one.")
 
 	return nil
+}
+
+// serve answers until the context ends, and lets the requests in progress finish.
+func serve(ctx context.Context, address string, handler http.Handler) error {
+	// Requests are tiny, a slow one is not allowed to hold a connection.
+	server := &http.Server{Addr: address, Handler: handler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second}
+
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+
+	deadline, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	return server.Shutdown(deadline)
 }
 
 // The returned function sends the logs that still wait for Loki.
