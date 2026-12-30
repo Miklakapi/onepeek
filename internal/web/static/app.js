@@ -1,5 +1,6 @@
 import { LitElement, html } from './lit-core.min.js'
 import { request } from './api.js'
+import './app-list.js'
 import './login-form.js'
 
 class OnePeekApp extends LitElement {
@@ -41,7 +42,9 @@ class OnePeekApp extends LitElement {
             return ''
         }
 
-        return this.loggedIn ? html`<p>Logged in.</p>` : html`<login-form @login=${this.load}></login-form>`
+        return this.loggedIn
+            ? html`<app-list @logout=${this.load}></app-list>`
+            : html`<login-form @login=${this.load}></login-form>`
     }
 }
 
