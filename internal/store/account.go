@@ -32,3 +32,9 @@ func (s Store) ResetPassword() error {
 	_, err := s.db.Exec(`UPDATE account SET password_hash = x''`)
 	return err
 }
+
+// ChangePassword is the owner setting a new one.
+func (s Store) ChangePassword(hash []byte) error {
+	_, err := s.db.Exec(`UPDATE account SET password_hash = ?`, hash)
+	return err
+}

@@ -1,57 +1,47 @@
 package web
 
 import (
-	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
 
-	"github.com/Miklakapi/weblogin"
 	"github.com/pquerna/otp/totp"
-
-	"github.com/Miklakapi/onepeek/internal/store"
 )
 
-// enableTOTP turns the second step on behind the back of the page, which cannot do it yet.
-func enableTOTP(t *testing.T, db store.Store) {
-	t.Helper()
-	ctx := context.Background()
+// enableTOTP turns the second step on the way the page does.
+func (b browser) enableTOTP() {
+	b.t.Helper()
 
-	sessions, err := weblogin.NewSQLite(db.DB())
-	if err != nil {
-		t.Fatal(err)
+	status, answer := b.do("POST", "/api/totp", `{"password": "a long password"}`)
+	var given struct{ Secret string }
+	if err := json.Unmarshal([]byte(answer), &given); err != nil {
+		b.t.Fatalf("new secret: %d %s", status, answer)
 	}
-	auth := weblogin.New(sessions, accounts{db}, weblogin.Lifetimes{})
-
-	key, err := auth.NewTOTP(ctx, Owner, "onepeek", "onepeek")
+	code, err := totp.GenerateCode(given.Secret, time.Now())
 	if err != nil {
-		t.Fatal(err)
+		b.t.Fatal(err)
 	}
-	code, err := totp.GenerateCode(key.Secret(), time.Now())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := auth.EnableTOTP(ctx, Owner, code, ""); err != nil {
-		t.Fatal(err)
+	if status, answer := b.do("POST", "/api/totp/enable", `{"code": "`+code+`"}`); status != http.StatusNoContent {
+		b.t.Fatalf("enable: %d %s", status, answer)
 	}
 }
 
-func TestTheLoginAsksForTheCode(t *testing.T) {
+func TestTheSecondStep(t *testing.T) {
 	b := start(t)
 	b.logIn()
-	enableTOTP(t, b.db)
+	b.enableTOTP()
 
 	status, answer := b.do("POST", "/api/login", `{"password": "a long password"}`)
 	if status != http.StatusUnauthorized || answer != "code required" {
 		t.Errorf("login = %d %s", status, answer)
 	}
-}
 
-func TestThePageCannotTurnTOTPOn(t *testing.T) {
-	b := start(t)
-	b.logIn()
-
-	if status, _ := b.do("POST", "/api/totp", `{"password": "a long password"}`); status != http.StatusMethodNotAllowed {
-		t.Errorf("status = %d", status)
+	// The password is enough to turn it off, for a lost phone.
+	if status, answer := b.do("DELETE", "/api/totp", `{"password": "a long password"}`); status != http.StatusNoContent {
+		t.Errorf("disable = %d %s", status, answer)
+	}
+	if state := b.expect(http.StatusOK, "GET", "/api/totp"); state != `{"enabled":false}` {
+		t.Errorf("state = %s", state)
 	}
 }
