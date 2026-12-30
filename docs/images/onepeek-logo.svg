@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 230" fill="none">
+  <title>OnePeek — One look, then it's shut.</title>
+  <desc>A purple eye inside a keyhole, above the OnePeek name and tagline.</desc>
+  <g transform="translate(156 8)" stroke="#b4a7d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 56a32 32 0 1 1 36 0l12 40H34Z"/>
+    <path d="M45 32q19-20 38 0q-19 20-38 0Z"/>
+    <circle cx="64" cy="32" r="2"/>
+  </g>
+  <g fill="#b4a7d6" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="220" y="160" font-size="36" font-weight="600">OnePeek</text>
+    <text x="220" y="202" font-size="23">One look, then it's shut.</text>
+  </g>
+</svg>
