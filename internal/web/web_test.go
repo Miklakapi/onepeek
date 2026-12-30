@@ -93,7 +93,7 @@ func (b browser) logIn() {
 func TestThePageIsServedBeforeTheLogin(t *testing.T) {
 	b := start(t)
 
-	for _, path := range []string{"/", "/app.js", "/login-form.js", "/api.js", "/logo.svg"} {
+	for _, path := range []string{"/", "/app.js", "/login-form.js", "/api.js", "/logo.svg", "/manifest.json", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png"} {
 		b.expect(http.StatusOK, "GET", path)
 	}
 }
