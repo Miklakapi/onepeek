@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 -9 112 112">
+  <title>OnePeek</title>
+  <desc>A purple eye inside a keyhole.</desc>
+  <g fill="none" stroke="#b4a7d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 56a32 32 0 1 1 36 0l12 40H34Z"/>
+    <path d="M45 32q19-20 38 0q-19 20-38 0Z"/>
+    <circle cx="64" cy="32" r="2"/>
+  </g>
+</svg>

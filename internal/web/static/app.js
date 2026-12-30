@@ -1,0 +1,48 @@
+import { LitElement, html } from './lit-core.min.js'
+import { request } from './api.js'
+import './login-form.js'
+
+class OnePeekApp extends LitElement {
+    static properties = {
+        loggedIn: { state: true },
+        error: { state: true },
+    }
+
+    constructor() {
+        super()
+        this.loggedIn = null
+        this.error = ''
+    }
+
+    connectedCallback() {
+        super.connectedCallback()
+        this.load()
+    }
+
+    async load() {
+        try {
+            const response = await request('api/session')
+            this.loggedIn = response.ok
+        } catch (error) {
+            this.error = `Cannot reach OnePeek: ${error.message}`
+        }
+    }
+
+    // Light DOM, so the login form inside can be filled by password managers.
+    createRenderRoot() {
+        return this
+    }
+
+    render() {
+        if (this.error) {
+            return html`<p role="alert">${this.error}</p>`
+        }
+        if (this.loggedIn === null) {
+            return ''
+        }
+
+        return this.loggedIn ? html`<p>Logged in.</p>` : html`<login-form @login=${this.load}></login-form>`
+    }
+}
+
+customElements.define('onepeek-app', OnePeekApp)

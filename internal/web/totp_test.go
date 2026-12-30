@@ -51,7 +51,7 @@ func TestThePageCannotTurnTOTPOn(t *testing.T) {
 	b := start(t)
 	b.logIn()
 
-	if status, _ := b.do("POST", "/api/totp", `{"password": "a long password"}`); status != http.StatusNotFound {
+	if status, _ := b.do("POST", "/api/totp", `{"password": "a long password"}`); status != http.StatusMethodNotAllowed {
 		t.Errorf("status = %d", status)
 	}
 }

@@ -2,6 +2,8 @@
 package web
 
 import (
+	"embed"
+	"io/fs"
 	"net/http"
 
 	"github.com/Miklakapi/weblogin"
@@ -11,11 +13,14 @@ import (
 	"github.com/Miklakapi/onepeek/internal/store"
 )
 
+//go:embed static
+var static embed.FS
+
 type server struct {
 	gate *gate.Gate
 }
 
-// New opens and closes the apps only for who is logged in. The proxy asks without a login.
+// New serves the page to anybody, but opens and closes the apps only for who is logged in. The proxy asks without a login.
 func New(cfg config.Config, db store.Store, apps *gate.Gate) (http.Handler, error) {
 	sessions, err := weblogin.NewSQLite(db.DB())
 	if err != nil {
@@ -29,7 +34,11 @@ func New(cfg config.Config, db store.Store, apps *gate.Gate) (http.Handler, erro
 
 	s := server{gate: apps}
 
+	// The directory is embedded, so it cannot be missing.
+	files, _ := fs.Sub(static, "static")
+
 	mux := http.NewServeMux()
+	mux.Handle("GET /", http.FileServerFS(files))
 	login.Routes(mux)
 	login.SetUpRoutes(mux, a)
 
