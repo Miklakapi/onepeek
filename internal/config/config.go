@@ -69,6 +69,7 @@ func read(path string) ([]byte, error) {
 
 func normalize(cfg *Config) {
 	cfg.Listen = cmp.Or(strings.TrimSpace(cfg.Listen), ":8080")
+	cfg.Database = cmp.Or(strings.TrimSpace(cfg.Database), "/data/onepeek.db")
 	cfg.Log.Level = cmp.Or(strings.ToLower(strings.TrimSpace(cfg.Log.Level)), "info")
 
 	for i := range cfg.Apps {
@@ -82,6 +83,10 @@ func normalize(cfg *Config) {
 func validate(cfg Config) error {
 	if err := validateApps(cfg.Apps); err != nil {
 		return err
+	}
+
+	if err := cfg.Login.Validate(); err != nil {
+		return fmt.Errorf("config: %w", err)
 	}
 
 	return validateLog(cfg.Log)

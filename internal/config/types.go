@@ -4,12 +4,16 @@ import (
 	"time"
 
 	"github.com/Miklakapi/lokislog"
+	"github.com/Miklakapi/weblogin"
 )
 
 type Config struct {
-	Listen string      `yaml:"listen"` // Default :8080.
-	Apps   []AppConfig `yaml:"apps"`   // One button for each. Required.
-	Log    LogConfig   `yaml:"log"`
+	Listen   string      `yaml:"listen"`   // Default :8080.
+	Database string      `yaml:"database"` // SQLite file. Default /data/onepeek.db.
+	Apps     []AppConfig `yaml:"apps"`     // One button for each. Required.
+	Log      LogConfig   `yaml:"log"`
+
+	Login weblogin.Config `yaml:",inline"` // login_attempts, block_for and trusted_proxies.
 }
 
 type AppConfig struct {

@@ -11,6 +11,7 @@ import (
 	"github.com/Miklakapi/lokislog"
 	"github.com/Miklakapi/onepeek/internal/cli"
 	"github.com/Miklakapi/onepeek/internal/config"
+	"github.com/Miklakapi/onepeek/internal/store"
 	"github.com/Miklakapi/onepeek/internal/version"
 )
 
@@ -33,7 +34,7 @@ func main() {
 	os.Exit(start(flags))
 }
 
-// start runs the program and returns the exit code.
+// start does what the flags ask for and returns the exit code.
 func start(flags cli.CLI) int {
 	closeLogging := setupLogging(flags.ConfigPath)
 	defer closeLogging()
@@ -44,18 +45,52 @@ func start(flags cli.CLI) int {
 		return exitError
 	}
 
-	run(cfg)
+	if flags.ResetPassword {
+		if err := resetPassword(cfg); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return exitError
+		}
+		return 0
+	}
+
+	if err := run(cfg); err != nil {
+		slog.Error("run failed", "error", err)
+		return exitError
+	}
 
 	return 0
 }
 
-func run(cfg config.Config) {
+func run(cfg config.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	db, err := store.Open(cfg.Database)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
 
 	slog.Info("started", "version", version.VersionString(), "apps", len(cfg.Apps))
 
 	<-ctx.Done()
+
+	return nil
+}
+
+func resetPassword(cfg config.Config) error {
+	db, err := store.Open(cfg.Database)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	if err := db.ResetPassword(); err != nil {
+		return err
+	}
+	fmt.Println("There is no password now. Open OnePeek to set a new one.")
+
+	return nil
 }
 
 // The returned function sends the logs that still wait for Loki.

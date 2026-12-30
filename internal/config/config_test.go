@@ -23,7 +23,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Listen != ":8080" || cfg.Log.Level != "info" || cfg.Log.Loki != nil {
+	if cfg.Listen != ":8080" || cfg.Database != "/data/onepeek.db" || cfg.Log.Level != "info" || cfg.Log.Loki != nil {
 		t.Errorf("defaults = %+v", cfg)
 	}
 
@@ -59,6 +59,8 @@ func TestValidation(t *testing.T) {
 		{oneApp + "    open_for: 60\n", false},
 		{oneApp + "    open_for: -1m\n", false},
 		{oneApp + "    max_open: 10s\n", false},
+		{oneApp + "login_attempts: -2\n", false},
+		{oneApp + "trusted_proxies: [caddy]\n", false},
 		{oneApp + "log:\n  level: loud\n", false},
 		{oneApp + "log:\n  loki:\n    url: https://loki.example/loki/api/v1/push\n", true},
 		{oneApp + "log:\n  loki: {}\n", false},
