@@ -84,7 +84,7 @@ While the app is closed, the assistant gets the answer `OnePeek: "notes" is clos
 
 ## Phone
 
-Open the page and add it to the home screen: in Safari with **Share → Add to Home Screen**, in Chrome with **⋮ → Add to Home screen**.
+Open the page and add it to the home screen: on an iPhone with **Share → Add to Home Screen**, on Android in Chrome with **⋮ → Add to Home screen**.
 
 ## Update
 
