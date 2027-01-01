@@ -47,6 +47,9 @@ onepeek.example.com {
 	@outside not remote_ip 192.168.1.0/24 10.8.0.0/24
 	abort @outside
 
+	# Only for the proxy, which asks OnePeek directly.
+	respond /check/* 404
+
 	reverse_proxy onepeek:8080
 }
 
@@ -59,6 +62,9 @@ notes.example.com {
 	handle @assistant {
 		forward_auth onepeek:8080 {
 			uri /check/notes
+			# OnePeek has no use for the token of the service.
+			header_up -Authorization
+			header_up -Cookie
 		}
 		reverse_proxy notes:3010
 	}

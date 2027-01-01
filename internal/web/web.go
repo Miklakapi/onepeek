@@ -13,6 +13,9 @@ import (
 	"github.com/Miklakapi/onepeek/internal/store"
 )
 
+// No request needs more.
+const maxBody = 1 << 16
+
 //go:embed static
 var static embed.FS
 
@@ -67,6 +70,7 @@ func secure(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 		next.ServeHTTP(w, r)
 	})
 }
